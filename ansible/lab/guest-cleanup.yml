@@ -46,3 +46,8 @@
         - abrnoc-lab-guest.qcow2
         - abrnoc-lab-guest-seed.iso
         - abrnoc-lab-guest-user-data.yml
+
+    - name: Remove the disposable guest serial log
+      ansible.builtin.file:
+        path: /var/log/libvirt/qemu/abrnoc-lab-guest-console.log
+        state: absent

@@ -22,10 +22,12 @@
 
 - [x] Verify nested KVM after the CPU change. Strict Ansible passed with zero changes, and a running guest reported hardware acceleration enabled.
 
+- [x] Repair guest bootstrapping with a virtio NoCloud seed and verify DHCP and strict host-key-checked SSH login.
+- [x] Review the final submission files, repository history and evidence for readability and sensitive material.
+
 ## Remaining
 
 - [ ] Full default-deny lab firewall validation is deferred at the operator's direction to preserve SSH availability from changing addresses. The exporter-only ACL remains active.
-- [ ] Investigate guest DHCP and verify login. Neither the emulated nor the accelerated run produced a lease during the bounded observation.
-- [ ] Release the submission after final review and explicit push approval.
+- [ ] Push the reviewed submission after explicit approval.
 
 See the [validation matrix](testing.md) for acceptance criteria and evidence.

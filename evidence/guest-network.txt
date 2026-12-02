@@ -1,0 +1,128 @@
+The original seed ISO was attached as a SATA CD-ROM. The guest reached a localhost login prompt and did not request DHCP. The retest used the same pinned cloud image with the read-only seed attached as virtio, plus a serial log for host-key verification.
+
+Guest provisioned with the virtio NoCloud seed
+
+PLAY [Start a disposable Debian guest] *****************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-01]
+
+TASK [Require pinned official image integrity and a guest login key] ***********
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Verify acceleration is advertised in strict mode] ************************
+ok: [kvm-01]
+
+TASK [Install the Debian cloud-init seed utility] ******************************
+ok: [kvm-01]
+
+TASK [Fetch the verified Debian cloud image] ***********************************
+changed: [kvm-01]
+
+TASK [Create a writable overlay for the lab guest] *****************************
+changed: [kvm-01]
+
+TASK [Write cloud-init user data containing the public key] ********************
+changed: [kvm-01]
+
+TASK [Build the read-only NoCloud seed disk] ***********************************
+changed: [kvm-01]
+
+TASK [Read existing lab guest definitions] *************************************
+ok: [kvm-01]
+
+TASK [Define the disposable guest with the explicit accelerator] ***************
+changed: [kvm-01]
+
+TASK [Read the existing domain XML] ********************************************
+ok: [kvm-01]
+
+TASK [Require the selected mode and project-owned disk] ************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Start the disposable guest] **********************************************
+changed: [kvm-01]
+
+TASK [Query live QEMU hardware acceleration state] *****************************
+ok: [kvm-01]
+
+TASK [Confirm the actual running accelerator] **********************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "Running guest confirmed in kvm mode."
+}
+
+TASK [Verify the exporter exposes the running domain] **************************
+ok: [kvm-01]
+
+TASK [Publish the guest desired state when enabled] ****************************
+changed: [kvm-01]
+
+PLAY RECAP *********************************************************************
+kvm-01                     : ok=17   changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+DHCP, fingerprint verification, and guest login
+2026-12-02T13:21:21.407333+00:00
+IPv4 DHCP lease acquired on the isolated libvirt bridge.
+Datasource DataSourceNoCloud [seed=/dev/vdb][dsmode=net]
+Guest ED25519 fingerprint matched its authenticated libvirt serial console.
+Guest login: debian
+Guest hostname: abrnoc-lab-guest
+status: done
+
+Guest cleanup
+
+PLAY [Remove a stopped disposable AbrNOC guest and its writable files] *********
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-01]
+
+TASK [Require explicit cleanup approval] ***************************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Read the selected domain configuration] **********************************
+ok: [kvm-01]
+
+TASK [Require the expected ownership marker and disk path] *********************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [List running domains] ****************************************************
+ok: [kvm-01]
+
+TASK [Confirm the disposable guest is inactive] ********************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Withdraw the desired-state metric] ***************************************
+changed: [kvm-01]
+
+TASK [Remove the inactive domain definition without touching storage] **********
+changed: [kvm-01]
+
+TASK [Remove only disposable guest overlay and seed files] *********************
+changed: [kvm-01] => (item=abrnoc-lab-guest.qcow2)
+changed: [kvm-01] => (item=abrnoc-lab-guest-seed.iso)
+changed: [kvm-01] => (item=abrnoc-lab-guest-user-data.yml)
+
+TASK [Remove the disposable guest serial log] **********************************
+changed: [kvm-01]
+
+PLAY RECAP *********************************************************************
+kvm-01                     : ok=10   changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+Cleanup confirmation
+The disposable guest, writable overlay, and serial log are absent.
