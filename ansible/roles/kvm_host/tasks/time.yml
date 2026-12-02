@@ -1,0 +1,6 @@
+---
+- name: Enable chrony with Debian pool and packaged safeguards
+  ansible.builtin.systemd_service:
+    name: chrony.service
+    enabled: true
+    state: started

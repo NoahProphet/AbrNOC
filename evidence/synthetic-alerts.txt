@@ -1,0 +1,132 @@
+{
+  "test": "synthetic",
+  "stage": "firing",
+  "timestamp": "2026-12-02T12:21:36.678488+00:00",
+  "fixture_node": [
+    "node_md_disks_required{device=\"md-fixture\"} 2",
+    "node_md_disks{device=\"md-fixture\",state=\"active\"} 1",
+    "abrnoc_vm_expected_running{domain=\"synthetic-vm\"} 1"
+  ],
+  "fixture_libvirt": [
+    "libvirt_up 1",
+    "libvirt_domain_info_state{domain=\"synthetic-vm\",state_desc=\"the domain is shut off\"} 5"
+  ],
+  "prometheus_firing": [
+    {
+      "labels": {
+        "alertname": "RaidDegraded",
+        "dependent": "compute",
+        "device": "md-fixture",
+        "host": "synthetic-kvm",
+        "instance": "127.0.0.1:19091",
+        "job": "node",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "RAID redundancy lost on synthetic-kvm for md-fixture"
+      },
+      "state": "firing",
+      "activeAt": "2026-12-02T12:21:05.697341529Z",
+      "value": "1e+00"
+    },
+    {
+      "labels": {
+        "alertname": "VMUnexpectedState",
+        "dependent": "compute",
+        "domain": "synthetic-vm",
+        "host": "synthetic-kvm",
+        "instance": "127.0.0.1:19091",
+        "job": "libvirt",
+        "severity": "critical",
+        "state_desc": "the domain is shut off"
+      },
+      "annotations": {
+        "description": "Libvirt state 5 (the domain is shut off) for an expected running VM.",
+        "summary": "Expected VM synthetic-vm is not running on synthetic-kvm"
+      },
+      "state": "firing",
+      "activeAt": "2026-12-02T12:21:05.697341529Z",
+      "value": "5e+00"
+    }
+  ],
+  "alertmanager_active": [
+    {
+      "annotations": {
+        "description": "Libvirt state 5 (the domain is shut off) for an expected running VM.",
+        "summary": "Expected VM synthetic-vm is not running on synthetic-kvm"
+      },
+      "endsAt": "2026-12-02T12:21:43.697Z",
+      "fingerprint": "2885110cd3c80702",
+      "receivers": [
+        {
+          "name": "lab-critical"
+        }
+      ],
+      "startsAt": "2026-12-02T12:21:35.697Z",
+      "status": {
+        "inhibitedBy": [],
+        "mutedBy": [],
+        "silencedBy": [],
+        "state": "active"
+      },
+      "updatedAt": "2026-12-02T15:51:35.706+03:30",
+      "generatorURL": "http://127.0.0.1:19090/graph?g0.expr=%28libvirt_domain_info_state%7Bjob%3D%22libvirt%22%7D+%21%3D+1+and+libvirt_domain_info_state%7Bjob%3D%22libvirt%22%7D+%21%3D+2%29+and+on+%28host%2C+domain%29+%28abrnoc_vm_expected_running%7Bjob%3D%22node%22%7D+%3D%3D+1%29&g0.tab=1",
+      "labels": {
+        "alertname": "VMUnexpectedState",
+        "dependent": "compute",
+        "domain": "synthetic-vm",
+        "host": "synthetic-kvm",
+        "instance": "127.0.0.1:19091",
+        "job": "libvirt",
+        "severity": "critical",
+        "state_desc": "the domain is shut off"
+      }
+    },
+    {
+      "annotations": {
+        "summary": "RAID redundancy lost on synthetic-kvm for md-fixture"
+      },
+      "endsAt": "2026-12-02T12:21:41.697Z",
+      "fingerprint": "ed5575e610942106",
+      "receivers": [
+        {
+          "name": "lab-critical"
+        }
+      ],
+      "startsAt": "2026-12-02T12:21:05.697Z",
+      "status": {
+        "inhibitedBy": [],
+        "mutedBy": [],
+        "silencedBy": [],
+        "state": "active"
+      },
+      "updatedAt": "2026-12-02T15:51:33.701+03:30",
+      "generatorURL": "http://127.0.0.1:19090/graph?g0.expr=node_md_disks_required%7Bjob%3D%22node%22%7D+-+ignoring+%28state%29+node_md_disks%7Bjob%3D%22node%22%2Cstate%3D%22active%22%7D+%3E+0&g0.tab=1",
+      "labels": {
+        "alertname": "RaidDegraded",
+        "dependent": "compute",
+        "device": "md-fixture",
+        "host": "synthetic-kvm",
+        "instance": "127.0.0.1:19091",
+        "job": "node",
+        "severity": "critical"
+      }
+    }
+  ]
+}
+{
+  "test": "synthetic",
+  "stage": "recovered",
+  "timestamp": "2026-12-02T12:21:38.732742+00:00",
+  "fixture_node": [
+    "node_md_disks_required{device=\"md-fixture\"} 2",
+    "node_md_disks{device=\"md-fixture\",state=\"active\"} 2",
+    "abrnoc_vm_expected_running{domain=\"synthetic-vm\"} 1"
+  ],
+  "fixture_libvirt": [
+    "libvirt_up 1",
+    "libvirt_domain_info_state{domain=\"synthetic-vm\",state_desc=\"the domain is running\"} 1"
+  ],
+  "prometheus_firing": [],
+  "alertmanager_active": []
+}

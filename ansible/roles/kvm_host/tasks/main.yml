@@ -1,0 +1,17 @@
+---
+- name: Run compute provisioning steps
+  ansible.builtin.include_tasks: "{{ kvm_host_task_file }}"
+  loop:
+    - preflight.yml
+    - packages.yml
+    - users.yml
+    - ssh.yml
+    - firewall.yml
+    - time.yml
+    - kernel.yml
+    - logging.yml
+    - libvirt.yml
+    - exporters.yml
+    - validation.yml
+  loop_control:
+    loop_var: kvm_host_task_file

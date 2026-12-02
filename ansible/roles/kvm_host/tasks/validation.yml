@@ -1,0 +1,22 @@
+---
+- name: Check libvirt responds over its local management socket
+  ansible.builtin.command: virsh -c qemu:///system list --all
+  changed_when: false
+
+- name: Verify chrony achieves synchronization
+  ansible.builtin.command: chronyc waitsync 12 0 0 5
+  changed_when: false
+
+- name: Retrieve the exporter metrics from the private bind address
+  ansible.builtin.uri:
+    url: "http://{{ kvm_host_private_ip }}:{{ item.port }}/metrics"
+    use_proxy: false
+    return_content: true
+  loop:
+    - {port: 9100, metric: node_uname_info}
+    - {port: 9177, metric: libvirt_domains}
+  register: kvm_host_metrics
+  until: kvm_host_metrics.status | default(0) == 200 and item.metric in kvm_host_metrics.content | default('')
+  retries: 5
+  delay: 2
+  no_log: true

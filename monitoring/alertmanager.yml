@@ -1,0 +1,22 @@
+route:
+  receiver: lab-warning
+  group_by: [host, alertname]
+  group_wait: 15s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['severity="critical"']
+      receiver: lab-critical
+      group_wait: 0s
+
+inhibit_rules:
+  - source_matchers: ['alertname="ComputeUnreachable"']
+    target_matchers: ['dependent="compute"']
+    equal: [host]
+  - source_matchers: ['severity="critical"']
+    target_matchers: ['severity="warning"']
+    equal: [host, alertname, device, operation]
+
+receivers:
+  - name: lab-critical
+  - name: lab-warning

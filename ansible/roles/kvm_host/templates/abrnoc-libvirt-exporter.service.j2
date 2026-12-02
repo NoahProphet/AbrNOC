@@ -1,0 +1,19 @@
+[Unit]
+Description=AbrNOC libvirt metrics exporter
+Requires=libvirtd-ro.socket
+After=libvirtd-ro.socket network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+ExecStart={{ kvm_host_exporter_binary }} --web.listen-address={{ kvm_host_private_ip }}:9177 --libvirt.uri=/run/libvirt/libvirt-sock-ro
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

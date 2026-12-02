@@ -1,0 +1,35 @@
+---
+- name: Gracefully stop the disposable guest for desired-state alert testing
+  hosts: compute
+  become: true
+  tasks:
+    - name: Read the selected domain configuration
+      ansible.builtin.command: virsh -c qemu:///system dumpxml --inactive abrnoc-lab-guest
+      changed_when: false
+      register: lab_guest_definition
+
+    - name: Require the expected project ownership marker
+      ansible.builtin.assert:
+        that: "'Disposable guest owned by the AbrNOC laboratory playbook' in lab_guest_definition.stdout"
+
+    - name: Read the current lifecycle state
+      ansible.builtin.command: virsh -c qemu:///system domstate abrnoc-lab-guest
+      changed_when: false
+      register: lab_guest_state
+      environment:
+        LC_ALL: C
+
+    - name: Request an ACPI guest shutdown
+      ansible.builtin.command: virsh -c qemu:///system shutdown abrnoc-lab-guest
+      when: lab_guest_state.stdout == 'running'
+      changed_when: true
+
+    - name: Wait for the guest to shut off
+      ansible.builtin.command: virsh -c qemu:///system domstate abrnoc-lab-guest
+      environment:
+        LC_ALL: C
+      register: lab_guest_final
+      changed_when: false
+      until: lab_guest_final.stdout == 'shut off'
+      retries: 30
+      delay: 2

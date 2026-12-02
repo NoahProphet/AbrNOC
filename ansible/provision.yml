@@ -1,0 +1,7 @@
+---
+- name: Provision compute hosts
+  hosts: compute
+  become: true
+  serial: 1
+  roles:
+    - kvm_host

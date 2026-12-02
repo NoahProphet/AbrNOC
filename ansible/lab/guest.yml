@@ -1,0 +1,142 @@
+---
+- name: Start a disposable Debian guest
+  hosts: compute
+  become: true
+  vars:
+    guest_pool_path: "{{ kvm_host_pool_path | default('/var/lib/libvirt/abrnoc-images') }}"
+    lab_guest_expected_running: true
+    guest_mode: "{{ 'qemu' if kvm_host_lab_allow_qemu | default(false) | bool else 'kvm' }}"
+    guest_image: "{{ guest_pool_path }}/debian-base-{{ lab_guest_image_sha512 }}.qcow2"
+    guest_disk: "{{ guest_pool_path }}/abrnoc-lab-guest.qcow2"
+    guest_seed: "{{ guest_pool_path }}/abrnoc-lab-guest-seed.iso"
+  tasks:
+    - name: Require pinned official image integrity and a guest login key
+      ansible.builtin.assert:
+        that:
+          - lab_guest_image_url | default('') is match('^https://cloud[.]debian[.]org/images/cloud/bookworm/[^/]+/debian-12-genericcloud-amd64-[^/]+[.]qcow2$')
+          - lab_guest_image_sha512 | default('') is match('^[a-fA-F0-9]{128}$')
+          - lab_guest_public_key | default('') is match('^ssh-ed25519 [A-Za-z0-9+/=]+( .*)?$')
+          - lab_guest_public_key.splitlines() | length == 1
+
+    - name: Verify acceleration is advertised in strict mode
+      ansible.builtin.command: virsh -c qemu:///system domcapabilities --virttype kvm
+      changed_when: false
+      when: guest_mode == 'kvm'
+
+    - name: Install the Debian cloud-init seed utility
+      ansible.builtin.apt:
+        name: cloud-image-utils
+        state: present
+        install_recommends: false
+
+    - name: Fetch the verified Debian cloud image
+      ansible.builtin.get_url:
+        url: "{{ lab_guest_image_url }}"
+        dest: "{{ guest_image }}"
+        checksum: "sha512:{{ lab_guest_image_sha512 }}"
+        owner: root
+        group: root
+        mode: '0444'
+
+    - name: Create a writable overlay for the lab guest
+      ansible.builtin.command:
+        argv:
+          - qemu-img
+          - create
+          - -f
+          - qcow2
+          - -F
+          - qcow2
+          - -b
+          - "{{ guest_image }}"
+          - "{{ guest_disk }}"
+        creates: "{{ guest_disk }}"
+
+    - name: Write cloud-init user data containing the public key
+      ansible.builtin.copy:
+        dest: "{{ guest_pool_path }}/abrnoc-lab-guest-user-data.yml"
+        mode: '0600'
+        owner: root
+        group: root
+        content: |
+          #cloud-config
+          hostname: abrnoc-lab-guest
+          ssh_pwauth: false
+          disable_root: true
+          ssh_authorized_keys:
+            - {{ lab_guest_public_key | to_json }}
+
+    - name: Build the read-only NoCloud seed disk
+      ansible.builtin.command:
+        argv:
+          - cloud-localds
+          - "{{ guest_seed }}"
+          - "{{ guest_pool_path }}/abrnoc-lab-guest-user-data.yml"
+        creates: "{{ guest_seed }}"
+
+    - name: Read existing lab guest definitions
+      community.libvirt.virt:
+        command: list_vms
+      register: lab_domains
+
+    - name: Define the disposable guest with the explicit accelerator
+      community.libvirt.virt:
+        command: define
+        xml: "{{ lookup('ansible.builtin.template', 'guest.xml.j2') }}"
+      when: "'abrnoc-lab-guest' not in lab_domains.list_vms"
+
+    - name: Read the existing domain XML
+      ansible.builtin.command: virsh -c qemu:///system dumpxml --inactive abrnoc-lab-guest
+      register: lab_guest_xml
+      changed_when: false
+
+    - name: Require the selected mode and project-owned disk
+      ansible.builtin.assert:
+        that:
+          - lab_guest_xml.stdout is search("<domain type='" ~ guest_mode ~ "'")
+          - guest_disk in lab_guest_xml.stdout
+          - "'Disposable guest owned by the AbrNOC laboratory playbook' in lab_guest_xml.stdout"
+        fail_msg: Existing guest uses another mode or disk. Review ownership before changing it.
+
+    - name: Start the disposable guest
+      community.libvirt.virt:
+        name: abrnoc-lab-guest
+        state: running
+
+    - name: Query live QEMU hardware acceleration state
+      ansible.builtin.command:
+        argv:
+          - virsh
+          - -c
+          - qemu:///system
+          - qemu-monitor-command
+          - abrnoc-lab-guest
+          - '{"execute":"query-kvm"}'
+      register: lab_accel
+      changed_when: false
+
+    - name: Confirm the actual running accelerator
+      ansible.builtin.assert:
+        that: (lab_accel.stdout | from_json)['return'].enabled == (guest_mode == 'kvm')
+        success_msg: "Running guest confirmed in {{ guest_mode }} mode."
+
+    - name: Verify the exporter exposes the running domain
+      ansible.builtin.uri:
+        url: "http://{{ kvm_host_private_ip }}:9177/metrics"
+        use_proxy: false
+        return_content: true
+      register: lab_vm_metrics
+      until: lab_vm_metrics.content | default('') is search('(?m)^libvirt_domain_info_state[{][^}]*domain="abrnoc-lab-guest"[^}]*[}] 1$')
+      retries: 5
+      delay: 2
+      no_log: true
+
+    - name: Publish the guest desired state when enabled
+      ansible.builtin.copy:
+        dest: /var/lib/prometheus/node-exporter/abrnoc-lab-guest.prom
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          # TYPE abrnoc_vm_expected_running gauge
+          abrnoc_vm_expected_running{domain="abrnoc-lab-guest"} {{ 1 if lab_guest_expected_running | bool else 0 }}

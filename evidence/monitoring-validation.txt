@@ -1,0 +1,53 @@
+Wed Dec  2 12:19:52 UTC 2026
+Docker Compose configuration
+Docker Compose version v2.30.3-desktop.1
+Compose configuration accepted
+Prometheus configuration and rules
+promtool, version 3.13.5 (branch: HEAD, revision: f497435984d1ca1d84cda5ed309387ac2eb1f8f6)
+  build date:       20261021-10:36:40
+  go version:       go1.26.10
+  platform:         darwin/amd64
+  tags:             netgo,builtinassets
+Checking prometheus.yml
+  WARNING: file "targets/compute.local.yml" for file_sd in scrape job "node" does not exist
+  WARNING: file "targets/compute.local.yml" for file_sd in scrape job "libvirt" does not exist
+  WARNING: file "targets/compute.local.yml" for file_sd in scrape job "blackbox" does not exist
+  SUCCESS: 1 rule files found
+ SUCCESS: prometheus.yml is valid prometheus config file syntax
+
+Checking rules/compute.yml
+  SUCCESS: 18 rules found
+
+Checking synthetic/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: synthetic/prometheus.yml is valid prometheus config file syntax
+
+Checking rules/compute.yml
+  SUCCESS: 18 rules found
+
+  SUCCESS
+
+Alertmanager configuration
+Checking 'alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 2 inhibit rules
+ - 2 receivers
+ - 0 templates
+
+Blackbox configuration
+time=2026-12-02T15:50:02.809+03:30 level=INFO source=main.go:99 msg="Starting blackbox_exporter" version="(version=0.29.1, branch=HEAD, revision=ad91668339ca265f460c23fc422a27ba6d788db9)"
+time=2026-12-02T15:50:02.815+03:30 level=INFO source=config.go:144 msg="Configuration file change detected, reloading the configuration."
+time=2026-12-02T15:50:02.816+03:30 level=INFO source=main.go:108 msg="Config file is ok exiting..."
+
+Native archive checksum verification against https://prometheus.io/download/
+/tmp/abrnoc-prometheus.tgz: OK
+/tmp/abrnoc-alertmanager.tgz: OK
+/tmp/abrnoc-blackbox_exporter.tgz: OK
+
+Docker Compose runtime smoke test
+Command: docker compose -p abrnoc-monitoring-smoke pull
+Exit code: 18
+Error response from daemon: Get "https://registry-1.docker.io/v2/grafana/grafana/manifests/13.3.2": context deadline exceeded
+The image pull did not complete and the Compose containers were not started.

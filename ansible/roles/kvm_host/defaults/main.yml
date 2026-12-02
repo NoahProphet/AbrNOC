@@ -1,0 +1,15 @@
+---
+kvm_host_lab_allow_qemu: false
+kvm_host_admin_user: codex
+kvm_host_authorized_keys: []
+kvm_host_ssh_harden: false
+kvm_host_firewall_enabled: false
+kvm_host_ssh_port: 22
+kvm_host_pool_path: /var/lib/libvirt/abrnoc-images
+kvm_host_exporter_acl_verified: false
+kvm_host_firewall_console_verified: false
+kvm_host_exporter_archive_url: >-
+  https://github.com/inovex/prometheus-libvirt-exporter/releases/download/v1.7.2/prometheus-libvirt-exporter-1.7.2.linux-amd64.tar.gz
+kvm_host_exporter_sha256: 5226fb0dfeee4e979b19db619a78141530cd8a4e868a3d9136010f2de420aca1
+kvm_host_exporter_binary: /usr/local/lib/abrnoc/prometheus-libvirt-exporter-1.7.2.linux-amd64/prometheus-libvirt-exporter
+kvm_host_exporter_binary_sha256: e984f5bcaf558dfcabc511cfdc45233078fc5207b6eff397285f66fcb7b5aab8

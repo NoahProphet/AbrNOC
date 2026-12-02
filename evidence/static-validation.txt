@@ -1,0 +1,19 @@
+Static validation on 2026-12-02
+Ansible core 2.19.5, ansible-lint 25.12.0
+Collections: ansible.posix 2.0.0, community.libvirt 1.3.1
+
+cd ansible && ansible-playbook -i inventory/example.yml --syntax-check provision.yml lab/guest.yml lab/guest-stop.yml lab/guest-cleanup.yml lab/raid.yml
+
+playbook: provision.yml
+
+playbook: lab/guest.yml
+
+playbook: lab/guest-stop.yml
+
+playbook: lab/guest-cleanup.yml
+
+playbook: lab/raid.yml
+
+Passed: 0 failure(s), 0 warning(s) in 25 files processed of 29 encountered. Last profile that met the validation criteria was 'production'.
+Parsed 30 YAML files
+find ansible scripts monitoring -type f -name '*.sh' -exec bash -c 'for script do bash -n "$script" || exit; done' _ {} +

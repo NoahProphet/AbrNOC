@@ -1,0 +1,48 @@
+---
+- name: Remove a stopped disposable AbrNOC guest and its writable files
+  hosts: compute
+  become: true
+  vars:
+    guest_pool_path: "{{ kvm_host_pool_path | default('/var/lib/libvirt/abrnoc-images') }}"
+  tasks:
+    - name: Require explicit cleanup approval
+      ansible.builtin.assert:
+        that: lab_confirm_guest_cleanup | default(false) | bool
+
+    - name: Read the selected domain configuration
+      ansible.builtin.command: virsh -c qemu:///system dumpxml --inactive abrnoc-lab-guest
+      changed_when: false
+      register: lab_guest_definition
+
+    - name: Require the expected ownership marker and disk path
+      ansible.builtin.assert:
+        that:
+          - "'Disposable guest owned by the AbrNOC laboratory playbook' in lab_guest_definition.stdout"
+          - (guest_pool_path ~ '/abrnoc-lab-guest.qcow2') in lab_guest_definition.stdout
+
+    - name: List running domains
+      ansible.builtin.command: virsh -c qemu:///system list --name
+      changed_when: false
+      register: lab_active_domains
+
+    - name: Confirm the disposable guest is inactive
+      ansible.builtin.assert:
+        that: "'abrnoc-lab-guest' not in lab_active_domains.stdout_lines"
+
+    - name: Withdraw the desired-state metric
+      ansible.builtin.file:
+        path: /var/lib/prometheus/node-exporter/abrnoc-lab-guest.prom
+        state: absent
+
+    - name: Remove the inactive domain definition without touching storage
+      ansible.builtin.command: virsh -c qemu:///system undefine abrnoc-lab-guest
+      changed_when: true
+
+    - name: Remove only disposable guest overlay and seed files
+      ansible.builtin.file:
+        path: "{{ guest_pool_path }}/{{ item }}"
+        state: absent
+      loop:
+        - abrnoc-lab-guest.qcow2
+        - abrnoc-lab-guest-seed.iso
+        - abrnoc-lab-guest-user-data.yml

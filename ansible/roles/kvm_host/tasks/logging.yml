@@ -1,0 +1,23 @@
+---
+- name: Create journal configuration directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    owner: root
+    group: root
+    mode: '0755'
+    state: directory
+
+- name: Limit persistent journal disk usage
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/50-abrnoc.conf
+    content: |
+      [Journal]
+      Storage=persistent
+      SystemMaxUse=1G
+      SystemKeepFree=2G
+      MaxRetentionSec=14day
+    owner: root
+    group: root
+    mode: '0644'
+    backup: true
+  notify: Restart system journal

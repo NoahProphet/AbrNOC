@@ -1,0 +1,63 @@
+---
+- name: Apply dedicated nftables input policy with console recovery available
+  when: kvm_host_firewall_enabled | bool
+  block:
+    - name: Verify the change includes the current administrator and SSH port
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -c
+          - |
+            import ipaddress
+            import os
+            import sys
+            source, _, _, port = os.environ["SSH_CONNECTION"].split()
+            assert ipaddress.ip_address(source) in ipaddress.IPv4Network(sys.argv[1])
+            assert ipaddress.IPv4Network(sys.argv[1]).prefixlen > 0
+            assert int(port) == int(sys.argv[2])
+            for value in sys.argv[3:]:
+                assert ipaddress.IPv4Address(value).is_private
+          - "{{ kvm_host_admin_source }}"
+          - "{{ kvm_host_ssh_port }}"
+          - "{{ kvm_host_monitoring_ip }}"
+          - "{{ kvm_host_private_ip }}"
+      become: false
+      changed_when: false
+
+    - name: Validate and install the isolated nftables table
+      ansible.builtin.template:
+        src: firewall.nft.j2
+        dest: /etc/abrnoc-host.nft
+        owner: root
+        group: root
+        mode: '0600'
+        backup: true
+        validate: /usr/sbin/nft --check --file %s
+      notify: Apply dedicated nftables table
+
+    - name: Install persistent nftables loader
+      ansible.builtin.template:
+        src: abrnoc-firewall.service.j2
+        dest: /etc/systemd/system/abrnoc-firewall.service
+        owner: root
+        group: root
+        mode: '0644'
+        backup: true
+        validate: /usr/bin/systemd-analyze verify %s:abrnoc-firewall.service
+      notify: Apply dedicated nftables table
+
+    - name: Enable and load the dedicated table
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify the dedicated firewall unit remains active
+      ansible.builtin.systemd_service:
+        name: abrnoc-firewall.service
+        enabled: true
+        state: started
+
+    - name: Close the old administrative session
+      ansible.builtin.meta: reset_connection
+
+    - name: Confirm fresh SSH through the new policy
+      ansible.builtin.wait_for_connection:
+        timeout: 30

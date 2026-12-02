@@ -1,0 +1,3 @@
+- targets: [192.0.2.10]
+  labels:
+    host: kvm-01

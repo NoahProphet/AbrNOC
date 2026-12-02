@@ -1,0 +1,4 @@
+---
+- name: Preserve distribution sysctls
+  ansible.builtin.debug:
+    msg: Kernel defaults retained. The isolated guest network requires no global forwarding change.

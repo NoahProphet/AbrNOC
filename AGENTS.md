@@ -1,0 +1,23 @@
+- Prefer declarative and idempotent automation.
+- Use fully qualified Ansible module names.
+- Use handlers for service reloads and restarts.
+- Avoid unnecessary shell and command modules.
+- Never hide real changes using changed_when: false.
+- Never fabricate command output, screenshots, metrics or test results.
+- Validate configuration syntax before applying changes.
+- Use pinned or explicitly documented software versions.
+- Verify third-party exporter sources, release artifacts and checksums where available.
+- Use least privilege wherever practical.
+- Never disable working SSH access before verifying replacement access.
+- Preserve the existing codex account.
+- Do not disable SSH host-key verification.
+- Never flush firewall rules blindly.
+- Preserve libvirt-managed networking and firewall behavior.
+- Do not expose monitoring interfaces to unrestricted public Internet access.
+- Never format, repartition or modify the operating system disk.
+- Never create RAID arrays on arbitrary block devices.
+- Never reboot either server without explicit approval.
+- Never execute destructive storage recovery commands against actual host storage.
+- Back up existing configuration before replacing it.
+- Document assumptions, limitations, failures and deviations.
+- Ask for approval before destructive or potentially irreversible actions.

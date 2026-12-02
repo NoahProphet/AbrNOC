@@ -1,0 +1,83 @@
+---
+- name: Prepare the root-owned Node Exporter textfile directory
+  ansible.builtin.file:
+    path: /var/lib/prometheus/node-exporter
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Bind Debian Node Exporter to the compute private interface
+  ansible.builtin.lineinfile:
+    path: /etc/default/prometheus-node-exporter
+    regexp: '^ARGS='
+    line: 'ARGS="--web.listen-address={{ kvm_host_private_ip }}:9100 --collector.textfile.directory=/var/lib/prometheus/node-exporter"'
+    backup: true
+  notify: Restart Node Exporter
+
+- name: Enable Node Exporter with the restricted listen address
+  ansible.builtin.systemd_service:
+    name: prometheus-node-exporter.service
+    enabled: true
+    state: started
+
+- name: Prepare root-owned upstream exporter directory
+  ansible.builtin.file:
+    path: /usr/local/lib/abrnoc
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Download the pinned exporter release archive with a verified SHA-256
+  ansible.builtin.get_url:
+    url: "{{ kvm_host_exporter_archive_url }}"
+    dest: /usr/local/lib/abrnoc/libvirt-exporter-1.7.2.tar.gz
+    checksum: "sha256:{{ kvm_host_exporter_sha256 }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Read the installed exporter binary checksum
+  ansible.builtin.stat:
+    path: "{{ kvm_host_exporter_binary }}"
+    checksum_algorithm: sha256
+  register: kvm_host_exporter_installed
+
+- name: Extract the verified exporter release
+  ansible.builtin.unarchive:
+    src: /usr/local/lib/abrnoc/libvirt-exporter-1.7.2.tar.gz
+    dest: /usr/local/lib/abrnoc
+    remote_src: true
+    owner: root
+    group: root
+  when: kvm_host_exporter_installed.stat.checksum | default('') != kvm_host_exporter_binary_sha256
+  notify: Restart libvirt exporter
+
+- name: Ensure the executable has the expected owner and permissions
+  ansible.builtin.file:
+    path: "{{ kvm_host_exporter_binary }}"
+    state: file
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install the read-only libvirt exporter unit
+  ansible.builtin.template:
+    src: abrnoc-libvirt-exporter.service.j2
+    dest: /etc/systemd/system/abrnoc-libvirt-exporter.service
+    owner: root
+    group: root
+    mode: '0644'
+    backup: true
+    validate: /usr/bin/systemd-analyze verify %s:abrnoc-libvirt-exporter.service
+  notify: Restart libvirt exporter
+
+- name: Apply exporter settings before validation
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure libvirt exporter is enabled and started
+  ansible.builtin.systemd_service:
+    name: abrnoc-libvirt-exporter.service
+    enabled: true
+    state: started

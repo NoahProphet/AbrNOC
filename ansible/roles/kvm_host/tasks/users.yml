@@ -1,0 +1,12 @@
+---
+- name: Verify the existing administrative account
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ kvm_host_admin_user }}"
+
+- name: Add configured public keys without replacing existing keys
+  ansible.posix.authorized_key:
+    user: "{{ kvm_host_admin_user }}"
+    key: "{{ kvm_host_authorized_keys | join('\n') }}"
+    exclusive: false
+  when: kvm_host_authorized_keys | length > 0

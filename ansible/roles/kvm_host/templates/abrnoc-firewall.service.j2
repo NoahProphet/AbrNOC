@@ -1,0 +1,13 @@
+[Unit]
+Description=AbrNOC host input firewall
+After=nftables.service
+Before=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/abrnoc-host.nft
+
+[Install]
+WantedBy=multi-user.target

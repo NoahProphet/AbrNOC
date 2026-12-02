@@ -1,0 +1,89 @@
+rule_files: [../rules/compute.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'node_md_disks_required{job="node",host="test",device="md-fixture"}'
+        values: '2+0x12'
+      - series: 'node_md_disks{job="node",host="test",device="md-fixture",state="active"}'
+        values: '1+0x12'
+      - series: 'node_md_disks_required{job="node",host="test",device="md-missing"}'
+        values: '2+0x12'
+      - series: 'node_md_disks_required{job="node",host="test",device="md-healthy"}'
+        values: '2+0x12'
+      - series: 'node_md_disks{job="node",host="test",device="md-healthy",state="active"}'
+        values: '2+0x12'
+    alert_rule_test:
+      - eval_time: 15s
+        alertname: RaidDegraded
+        exp_alerts:
+          - exp_labels: {job: node, host: test, device: md-fixture, severity: critical, dependent: compute}
+            exp_annotations: {summary: RAID redundancy lost on test for md-fixture}
+      - eval_time: 2m
+        alertname: RaidMemberMetricsMissing
+        exp_alerts:
+          - exp_labels: {job: node, host: test, device: md-missing, severity: warning, dependent: compute}
+            exp_annotations: {summary: Active member metrics missing for known array md-missing on test}
+  - interval: 15s
+    input_series:
+      - series: 'abrnoc_vm_expected_running{job="node",host="test",domain="vm-expected"}'
+        values: '1+0x16'
+      - series: 'abrnoc_vm_expected_running{job="node",host="test",domain="vm-intentional"}'
+        values: '0+0x16'
+      - series: 'libvirt_domain_info_state{job="libvirt",host="test",domain="vm-expected",state_desc="the domain is paused"}'
+        values: '3+0x16'
+      - series: 'libvirt_domain_info_state{job="libvirt",host="test",domain="vm-intentional",state_desc="the domain is shut off"}'
+        values: '5+0x16'
+      - series: 'abrnoc_vm_expected_running{job="node",host="test",domain="vm-missing"}'
+        values: '1+0x16'
+      - series: 'libvirt_up{job="libvirt",host="test"}'
+        values: '1+0x16'
+    alert_rule_test:
+      - eval_time: 15s
+        alertname: VMUnexpectedState
+      - eval_time: 30s
+        alertname: VMUnexpectedState
+        exp_alerts:
+          - exp_labels: {job: libvirt, host: test, domain: vm-expected, state_desc: the domain is paused, severity: critical, dependent: compute}
+            exp_annotations: {summary: Expected VM vm-expected is not running on test, description: Libvirt state 3 (the domain is paused) for an expected running VM.}
+      - eval_time: 2m
+        alertname: VMMetricsMissing
+        exp_alerts:
+          - exp_labels: {job: node, host: test, domain: vm-missing, severity: critical, dependent: compute}
+            exp_annotations: {summary: No libvirt metrics for expected VM vm-missing on test}
+  - interval: 15s
+    input_series:
+      - series: 'node_disk_read_time_seconds_total{job="node",host="test",device="sda"}'
+        values: '0+30x40'
+      - series: 'node_disk_reads_completed_total{job="node",host="test",device="sda"}'
+        values: '0+150x40'
+      - series: 'node_disk_read_time_seconds_total{job="node",host="test",device="sdb"}'
+        values: '0+0x40'
+      - series: 'node_disk_reads_completed_total{job="node",host="test",device="sdb"}'
+        values: '0+0x40'
+      - series: 'node_disk_read_time_seconds_total{job="node",host="test",device="dm-0"}'
+        values: '0+30x40'
+      - series: 'node_disk_reads_completed_total{job="node",host="test",device="dm-0"}'
+        values: '0+150x40'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: DiskLatency
+        exp_alerts:
+          - exp_labels: {job: node, host: test, device: sda, operation: read, severity: critical, dependent: compute}
+            exp_annotations: {summary: Severe disk latency on test for sda read}
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="blackbox",host="test"}'
+        values: '0+0x12'
+      - series: 'up{job="node",host="test"}'
+        values: '0+0x12'
+      - series: 'up{job="blackbox",host="test"}'
+        values: '1+0x12'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ComputeUnreachable
+        exp_alerts:
+          - exp_labels: {job: blackbox, host: test, severity: critical}
+            exp_annotations: {summary: ICMP and node exporter both unreachable on test}
+      - eval_time: 1m
+        alertname: ICMPProbeUnavailable

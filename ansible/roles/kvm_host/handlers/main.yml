@@ -1,0 +1,35 @@
+---
+- name: Validate full SSH daemon configuration
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+  listen: Reload SSH configuration
+
+- name: Reload Debian SSH daemon
+  ansible.builtin.systemd_service:
+    name: ssh.service
+    state: reloaded
+  listen: Reload SSH configuration
+
+- name: Apply dedicated nftables table
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    name: abrnoc-firewall.service
+    enabled: true
+    state: restarted
+
+- name: Restart system journal
+  ansible.builtin.systemd_service:
+    name: systemd-journald.service
+    state: restarted
+
+- name: Restart Node Exporter
+  ansible.builtin.systemd_service:
+    name: prometheus-node-exporter.service
+    state: restarted
+
+- name: Restart libvirt exporter
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    name: abrnoc-libvirt-exporter.service
+    enabled: true
+    state: restarted

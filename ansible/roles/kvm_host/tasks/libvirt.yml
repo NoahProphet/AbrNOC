@@ -1,0 +1,65 @@
+---
+- name: Enable libvirt and its read-only socket
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - libvirtd.service
+    - libvirtd-ro.socket
+
+- name: Check libvirt advertises hardware acceleration in strict mode
+  ansible.builtin.command: virsh -c qemu:///system domcapabilities --virttype kvm
+  changed_when: false
+  when: not kvm_host_lab_allow_qemu | bool
+
+- name: Prepare dedicated directory pool
+  ansible.builtin.file:
+    path: "{{ kvm_host_pool_path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Ensure the AbrNOC directory pool exists
+  community.libvirt.virt_pool:
+    name: abrnoc
+    state: present
+    xml: |
+      <pool type='dir'>
+        <name>abrnoc</name>
+        <target><path>{{ kvm_host_pool_path | e }}</path></target>
+      </pool>
+
+- name: Activate AbrNOC storage
+  community.libvirt.virt_pool:
+    name: abrnoc
+    state: active
+
+- name: Autostart AbrNOC storage
+  community.libvirt.virt_pool:
+    name: abrnoc
+    autostart: true
+
+- name: Define the isolated laboratory network
+  community.libvirt.virt_net:
+    name: abrnoc-isolated
+    state: present
+    xml: |
+      <network>
+        <name>abrnoc-isolated</name>
+        <bridge name='virbr-abrnoc'/>
+        <ip address='172.31.254.1' netmask='255.255.255.0'>
+          <dhcp><range start='172.31.254.20' end='172.31.254.99'/></dhcp>
+        </ip>
+      </network>
+
+- name: Activate the isolated guest network
+  community.libvirt.virt_net:
+    name: abrnoc-isolated
+    state: active
+
+- name: Autostart the isolated guest network
+  community.libvirt.virt_net:
+    name: abrnoc-isolated
+    autostart: true

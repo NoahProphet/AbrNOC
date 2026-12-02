@@ -1,0 +1,23 @@
+---
+- name: Exercise degradation on a disposable loop-backed md array
+  hosts: compute
+  become: true
+  serial: 1
+  tasks:
+    - name: Require explicit confirmation of disposable laboratory storage
+      ansible.builtin.assert:
+        that:
+          - lab_confirm_disposable_raid | default(false) | bool
+          - lab_raid_hold_seconds | default(120) | int >= 30
+          - lab_raid_hold_seconds | default(120) | int <= 600
+
+    - name: Create, degrade, observe and remove the disposable array
+      ansible.builtin.script:
+        cmd: "raid.sh {{ lab_raid_hold_seconds | default(120) | int }}"
+        executable: /bin/bash
+      register: lab_raid_observation
+      changed_when: true
+
+    - name: Record the tested array and observation window
+      ansible.builtin.debug:
+        var: lab_raid_observation.stdout_lines

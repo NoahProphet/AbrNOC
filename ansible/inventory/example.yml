@@ -1,0 +1,18 @@
+---
+compute:
+  hosts:
+    kvm-01:
+      ansible_host: 192.0.2.10
+      ansible_user: codex
+      kvm_host_private_ip: 192.0.2.11
+      kvm_host_monitoring_ip: 192.0.2.12
+      kvm_host_admin_source: 198.51.100.15/32
+      # Set to true only after reviewing existing rules and verifying console access.
+      kvm_host_firewall_enabled: false
+      kvm_host_firewall_console_verified: false
+      # Set true only if an existing ACL restricts the exporter ports as required.
+      kvm_host_exporter_acl_verified: false
+      # Switch on only after testing a fresh public-key connection and reviewing sshd -T.
+      kvm_host_ssh_harden: false
+      # kvm_host_authorized_keys:
+      #   - ssh-ed25519 ...

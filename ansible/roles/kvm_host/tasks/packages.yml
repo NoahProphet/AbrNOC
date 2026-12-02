@@ -1,0 +1,28 @@
+---
+- name: Install Bookworm virtualization and diagnostic packages
+  ansible.builtin.apt:
+    name:
+      - chrony
+      - dnsmasq-base
+      - ethtool
+      - iproute2
+      - iotop
+      - libvirt-clients
+      - libvirt-daemon-system
+      - lvm2
+      - mdadm
+      - nftables
+      - nvme-cli
+      - prometheus-node-exporter
+      - python3-libvirt
+      - python3-lxml
+      - qemu-system-x86
+      - qemu-utils
+      - smartmontools
+      - sysstat
+      - tcpdump
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    install_recommends: false
+    policy_rc_d: 101

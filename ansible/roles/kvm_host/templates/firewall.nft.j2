@@ -1,0 +1,18 @@
+add table inet abrnoc_host
+delete table inet abrnoc_host
+table inet abrnoc_host {
+  chain input {
+    type filter hook input priority 10; policy drop;
+    ct state established,related accept
+    iifname "lo" accept
+    ip protocol icmp accept
+    meta l4proto ipv6-icmp accept
+    udp sport 67 udp dport 68 accept
+    udp sport 547 udp dport 546 accept
+    ip saddr {{ kvm_host_admin_source }} tcp dport {{ kvm_host_ssh_port }} accept
+    ip saddr {{ kvm_host_monitoring_ip }} ip daddr {{ kvm_host_private_ip }} tcp dport { 9100, 9177 } accept
+    iifname "virbr-abrnoc" udp dport 67 accept
+    iifname "virbr-abrnoc" udp dport 53 accept
+    iifname "virbr-abrnoc" tcp dport 53 accept
+  }
+}

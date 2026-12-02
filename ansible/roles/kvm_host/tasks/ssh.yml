@@ -1,0 +1,50 @@
+---
+- name: Apply SSH policy after a fresh public-key login
+  when: kvm_host_ssh_harden | bool
+  block:
+    - name: Open a new SSH connection
+      ansible.builtin.meta: reset_connection
+
+    - name: Confirm the administrative key works
+      ansible.builtin.wait_for_connection:
+        timeout: 30
+
+    - name: Verify SSH hardening uses the administrative login
+      ansible.builtin.assert:
+        that:
+          - ansible_user == kvm_host_admin_user
+          - ansible_user != 'root'
+
+    - name: Install the SSH policy drop-in
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/00-abrnoc.conf
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+        owner: root
+        group: root
+        mode: '0644'
+        backup: true
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Reload SSH configuration
+
+    - name: Apply SSH configuration now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Close the prior SSH session
+      ansible.builtin.meta: reset_connection
+
+    - name: Verify a new login after SSH hardening
+      ansible.builtin.wait_for_connection:
+        timeout: 30
+
+    - name: Check effective SSH daemon configuration
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: kvm_host_sshd_effective
+      changed_when: false
+      failed_when: >-
+        kvm_host_sshd_effective.rc != 0 or
+        'permitrootlogin no' not in kvm_host_sshd_effective.stdout_lines or
+        'passwordauthentication no' not in kvm_host_sshd_effective.stdout_lines or
+        'kbdinteractiveauthentication no' not in kvm_host_sshd_effective.stdout_lines

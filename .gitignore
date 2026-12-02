@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.local.*
+*.retry
+*.log
+*.raw
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+secrets/
+private/
+.venv/
+__pycache__/
+.ansible/
+.cache/

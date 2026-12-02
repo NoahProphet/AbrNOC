@@ -1,0 +1,63 @@
+---
+- name: Require the supported compute operating system
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == 'Debian'
+      - ansible_distribution_major_version == '12'
+      - ansible_architecture == 'x86_64'
+    fail_msg: The role targets Debian 12 on x86_64.
+
+- name: Read virtualization flags
+  ansible.builtin.slurp:
+    src: /proc/cpuinfo
+  register: kvm_host_cpuinfo
+
+- name: Query the KVM character device
+  ansible.builtin.stat:
+    path: /dev/kvm
+  register: kvm_host_device
+
+- name: Require hardware virtualization unless the lab override is explicit
+  ansible.builtin.assert:
+    that:
+      - >-
+        kvm_host_lab_allow_qemu | bool or
+        (kvm_host_device.stat.ischr | default(false)
+        and (kvm_host_cpuinfo.content | b64decode
+        | regex_search('(?m)^flags[ \\t]*:[^\\n]*\\b(vmx|svm)\\b')) is not none)
+    fail_msg: KVM is unavailable. Set kvm_host_lab_allow_qemu=true only on a disposable lab host.
+
+- name: Confirm strict mode can open KVM and create an empty VM
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -c
+      - |
+        import fcntl
+        import os
+        # Linux KVM ioctl API on the supported x86_64 host.
+        with open("/dev/kvm", "r+b", buffering=0) as accelerator:
+            assert fcntl.ioctl(accelerator, 0xAE00, 0) == 12
+            os.close(fcntl.ioctl(accelerator, 0xAE01, 0))
+  changed_when: false
+  when: not kvm_host_lab_allow_qemu | bool
+
+- name: Verify exporter settings before installing packages
+  ansible.builtin.assert:
+    that:
+      - kvm_host_private_ip | default('') in ansible_all_ipv4_addresses
+      - kvm_host_monitoring_ip | default('') is match('^([0-9]{1,3}\\.){3}[0-9]{1,3}$')
+      - >-
+        kvm_host_exporter_archive_url | default('') is
+        match('^https://github[.]com/inovex/prometheus-libvirt-exporter/releases/download/v1[.]7[.]2/[^/]+[.]tar[.]gz$')
+      - kvm_host_exporter_sha256 | default('') is match('^[a-fA-F0-9]{64}$')
+    fail_msg: Supply the assigned compute IP, monitoring IP and verified upstream exporter asset hash.
+
+- name: Require network access safeguards
+  ansible.builtin.assert:
+    that:
+      - kvm_host_firewall_enabled | bool or kvm_host_exporter_acl_verified | default(false) | bool
+      - not (kvm_host_firewall_enabled | bool) or kvm_host_firewall_console_verified | default(false) | bool
+    fail_msg: >-
+      Verify an independent console and enable the managed firewall,
+      or confirm that an existing ACL restricts both exporter ports to the monitoring source.
