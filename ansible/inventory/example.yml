@@ -10,6 +10,8 @@ compute:
       # Set to true only after reviewing existing rules and verifying console access.
       kvm_host_firewall_enabled: false
       kvm_host_firewall_console_verified: false
+      # Restrict only the exporter ports when console recovery is unavailable.
+      kvm_host_firewall_exporters_only: false
       # Set true only if an existing ACL restricts the exporter ports as required.
       kvm_host_exporter_acl_verified: false
       # Switch on only after testing a fresh public-key connection and reviewing sshd -T.

@@ -1,6 +1,6 @@
 ---
-- name: Apply dedicated nftables input policy with console recovery available
-  when: kvm_host_firewall_enabled | bool
+- name: Apply the dedicated nftables policy
+  when: kvm_host_firewall_enabled | bool or kvm_host_firewall_exporters_only | bool
   block:
     - name: Verify the change includes the current administrator and SSH port
       ansible.builtin.command:
@@ -23,6 +23,7 @@
           - "{{ kvm_host_private_ip }}"
       become: false
       changed_when: false
+      when: kvm_host_firewall_enabled | bool
 
     - name: Validate and install the isolated nftables table
       ansible.builtin.template:

@@ -62,6 +62,14 @@
     group: root
     mode: '0755'
 
+- name: Create an unprivileged libvirt exporter service account
+  ansible.builtin.user:
+    name: abrnoc-libvirt-exporter
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+    password_lock: true
+
 - name: Install the read-only libvirt exporter unit
   ansible.builtin.template:
     src: abrnoc-libvirt-exporter.service.j2

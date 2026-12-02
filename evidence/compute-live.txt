@@ -1,0 +1,16 @@
+2026-12-02T12:53:06Z
+Fresh SSH key login and noninteractive sudo verified
+Persistent journal directory present
+Stratum         : 2
+Leap status     : Normal
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+libvirtd active
+libvirtd-ro.socket active
+chrony active
+abrnoc-firewall active
+prometheus-node-exporter active
+abrnoc-libvirt-exporter active
+CPU records with VMX/SVM: 0
+KVM-device-absent

@@ -2,6 +2,10 @@ add table inet abrnoc_host
 delete table inet abrnoc_host
 table inet abrnoc_host {
   chain input {
+{% if kvm_host_firewall_exporters_only | bool %}
+    type filter hook input priority 10; policy accept;
+    iifname != "lo" ip daddr {{ kvm_host_private_ip }} ip saddr != {{ kvm_host_monitoring_ip }} tcp dport { 9100, 9177 } drop
+{% else %}
     type filter hook input priority 10; policy drop;
     ct state established,related accept
     iifname "lo" accept
@@ -14,5 +18,6 @@ table inet abrnoc_host {
     iifname "virbr-abrnoc" udp dport 67 accept
     iifname "virbr-abrnoc" udp dport 53 accept
     iifname "virbr-abrnoc" tcp dport 53 accept
+{% endif %}
   }
 }

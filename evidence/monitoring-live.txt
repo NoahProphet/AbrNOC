@@ -1,0 +1,11 @@
+2026-12-02T12:41:46Z
+SERVICE        IMAGE                            STATUS         PORTS
+alertmanager   prom/alertmanager:v0.35.1        Up 6 minutes   127.0.0.1:19093->9093/tcp
+blackbox       prom/blackbox-exporter:v0.29.1   Up 6 minutes   9115/tcp
+grafana        grafana/grafana:13.3.2           Up 6 minutes   127.0.0.1:13000->3000/tcp
+prometheus     prom/prometheus:v3.13.5          Up 6 minutes   127.0.0.1:19090->9090/tcp
+Endpoint 19090/-/ready HTTP 200
+Endpoint 19093/-/ready HTTP 200
+Endpoint 13000/api/health HTTP 200
+Blackbox ICMP to compute via Prometheus: probe_success 1
+Grafana provisioned Prometheus data source: OK

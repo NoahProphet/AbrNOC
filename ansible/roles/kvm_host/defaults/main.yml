@@ -4,6 +4,7 @@ kvm_host_admin_user: codex
 kvm_host_authorized_keys: []
 kvm_host_ssh_harden: false
 kvm_host_firewall_enabled: false
+kvm_host_firewall_exporters_only: false
 kvm_host_ssh_port: 22
 kvm_host_pool_path: /var/lib/libvirt/abrnoc-images
 kvm_host_exporter_acl_verified: false

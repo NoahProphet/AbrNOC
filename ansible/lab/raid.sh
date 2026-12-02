@@ -77,7 +77,8 @@ verify_loop "$loop_b" "$lab_dir/member-b"
 [[ $loop_a != "$loop_b" ]]
 
 create_attempted=true
-mdadm --create "$array" --name abrnoc-lab --metadata=1.2 --level=1 --raid-devices=2 "$loop_a" "$loop_b"
+timeout 25 mdadm --create "$array" --name abrnoc-lab --metadata=1.2 --level=1 \
+    --raid-devices=2 --bitmap=none "$loop_a" "$loop_b" </dev/null
 udevadm settle --timeout=15
 array_uuid=$(read_uuid)
 [[ -n $array_uuid ]]

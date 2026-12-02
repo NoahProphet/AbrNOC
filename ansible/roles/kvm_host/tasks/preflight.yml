@@ -56,8 +56,9 @@
 - name: Require network access safeguards
   ansible.builtin.assert:
     that:
-      - kvm_host_firewall_enabled | bool or kvm_host_exporter_acl_verified | default(false) | bool
+      - kvm_host_firewall_enabled | bool or kvm_host_firewall_exporters_only | bool or kvm_host_exporter_acl_verified | bool
+      - not (kvm_host_firewall_enabled | bool and kvm_host_firewall_exporters_only | bool)
       - not (kvm_host_firewall_enabled | bool) or kvm_host_firewall_console_verified | default(false) | bool
     fail_msg: >-
       Verify an independent console and enable the managed firewall,
-      or confirm that an existing ACL restricts both exporter ports to the monitoring source.
+      enable the exporter-only ACL, or confirm an existing ACL protects both exporters.

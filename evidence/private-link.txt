@@ -1,0 +1,8 @@
+compute to peer
+/etc/systemd/network/60-abrnoc-private.network
+3 packets transmitted, 3 received, 0% packet loss, time 2052ms
+rtt min/avg/max/mdev = 0.473/0.527/0.625/0.069 ms
+monitoring to peer
+/etc/systemd/network/60-abrnoc-private.network
+3 packets transmitted, 3 received, 0% packet loss, time 2025ms
+rtt min/avg/max/mdev = 0.492/0.520/0.547/0.022 ms

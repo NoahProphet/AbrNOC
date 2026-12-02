@@ -1,0 +1,227 @@
+Live VM-state exercise in software-emulated QEMU mode. The Debian 12 guest image was pinned to official dated build 20261130-2678 and verified against Debian’s SHA-512 manifest over HTTPS. No detached manifest signature was available at the published build URL. The guest did not obtain a DHCP lease during the bounded observation, so guest SSH was not verified. The ACPI shutdown, exporter metrics, and restart were verified independently.
+
+Guest start and live accelerator check
+
+PLAY [Start a disposable Debian guest] *****************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-01]
+
+TASK [Require pinned official image integrity and a guest login key] ***********
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Verify acceleration is advertised in strict mode] ************************
+skipping: [kvm-01]
+
+TASK [Install the Debian cloud-init seed utility] ******************************
+ok: [kvm-01]
+
+TASK [Fetch the verified Debian cloud image] ***********************************
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [kvm-01]
+
+TASK [Create a writable overlay for the lab guest] *****************************
+changed: [kvm-01]
+
+TASK [Write cloud-init user data containing the public key] ********************
+changed: [kvm-01]
+
+TASK [Build the read-only NoCloud seed disk] ***********************************
+changed: [kvm-01]
+
+TASK [Read existing lab guest definitions] *************************************
+ok: [kvm-01]
+
+TASK [Define the disposable guest with the explicit accelerator] ***************
+changed: [kvm-01]
+
+TASK [Read the existing domain XML] ********************************************
+ok: [kvm-01]
+
+TASK [Require the selected mode and project-owned disk] ************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Start the disposable guest] **********************************************
+changed: [kvm-01]
+
+TASK [Query live QEMU hardware acceleration state] *****************************
+ok: [kvm-01]
+
+TASK [Confirm the actual running accelerator] **********************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "Running guest confirmed in qemu mode."
+}
+
+TASK [Verify the exporter exposes the running domain] **************************
+ok: [kvm-01]
+
+TASK [Publish the guest desired state when enabled] ****************************
+changed: [kvm-01]
+
+PLAY RECAP *********************************************************************
+kvm-01                     : ok=16   changed=7    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+Graceful guest stop with desired state still running
+
+PLAY [Gracefully stop the disposable guest for desired-state alert testing] ****
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-01]
+
+TASK [Read the selected domain configuration] **********************************
+ok: [kvm-01]
+
+TASK [Require the expected project ownership marker] ***************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Read the current lifecycle state] ****************************************
+ok: [kvm-01]
+
+TASK [Request an ACPI guest shutdown] ******************************************
+changed: [kvm-01]
+
+TASK [Wait for the guest to shut off] ******************************************
+FAILED - RETRYING: [kvm-01]: Wait for the guest to shut off (30 retries left).
+FAILED - RETRYING: [kvm-01]: Wait for the guest to shut off (29 retries left).
+ok: [kvm-01]
+
+PLAY RECAP *********************************************************************
+kvm-01                     : ok=6    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+Exporter metrics while stopped
+libvirt_domain_info_state{domain="abrnoc-lab-guest",state_desc="the domain is shut off"} 5
+abrnoc_vm_expected_running{domain="abrnoc-lab-guest"} 1
+
+Sanitized API evidence of both alerts firing
+{"timestamp": "2026-12-02T12:51:41.928008+00:00", "state": "firing", "condition": "VMUnexpectedState", "prometheus_firing": [{"alertname": "VMUnexpectedState", "domain": "abrnoc-lab-guest", "host": "kvm-01", "severity": "critical", "state_desc": "the domain is shut off"}], "alertmanager_active": [{"alertname": "VMUnexpectedState", "domain": "abrnoc-lab-guest", "host": "kvm-01", "severity": "critical", "state_desc": "the domain is shut off"}]}
+
+Guest restart
+
+PLAY [Start a disposable Debian guest] *****************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-01]
+
+TASK [Require pinned official image integrity and a guest login key] ***********
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Verify acceleration is advertised in strict mode] ************************
+skipping: [kvm-01]
+
+TASK [Install the Debian cloud-init seed utility] ******************************
+ok: [kvm-01]
+
+TASK [Fetch the verified Debian cloud image] ***********************************
+changed: [kvm-01]
+
+TASK [Create a writable overlay for the lab guest] *****************************
+ok: [kvm-01]
+
+TASK [Write cloud-init user data containing the public key] ********************
+ok: [kvm-01]
+
+TASK [Build the read-only NoCloud seed disk] ***********************************
+ok: [kvm-01]
+
+TASK [Read existing lab guest definitions] *************************************
+ok: [kvm-01]
+
+TASK [Define the disposable guest with the explicit accelerator] ***************
+skipping: [kvm-01]
+
+TASK [Read the existing domain XML] ********************************************
+ok: [kvm-01]
+
+TASK [Require the selected mode and project-owned disk] ************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Start the disposable guest] **********************************************
+changed: [kvm-01]
+
+TASK [Query live QEMU hardware acceleration state] *****************************
+ok: [kvm-01]
+
+TASK [Confirm the actual running accelerator] **********************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "Running guest confirmed in qemu mode."
+}
+
+TASK [Verify the exporter exposes the running domain] **************************
+ok: [kvm-01]
+
+TASK [Publish the guest desired state when enabled] ****************************
+ok: [kvm-01]
+
+PLAY RECAP *********************************************************************
+kvm-01                     : ok=15   changed=2    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
+
+
+Sanitized API evidence of recovery
+{"timestamp": "2026-12-02T12:52:26.829581+00:00", "state": "recovered", "condition": "VMUnexpectedState", "prometheus_firing": [], "alertmanager_active": []}
+
+Disposable guest cleanup
+
+PLAY [Remove a stopped disposable AbrNOC guest and its writable files] *********
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-01]
+
+TASK [Require explicit cleanup approval] ***************************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Read the selected domain configuration] **********************************
+ok: [kvm-01]
+
+TASK [Require the expected ownership marker and disk path] *********************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [List running domains] ****************************************************
+ok: [kvm-01]
+
+TASK [Confirm the disposable guest is inactive] ********************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Withdraw the desired-state metric] ***************************************
+changed: [kvm-01]
+
+TASK [Remove the inactive domain definition without touching storage] **********
+changed: [kvm-01]
+
+TASK [Remove only disposable guest overlay and seed files] *********************
+changed: [kvm-01] => (item=abrnoc-lab-guest.qcow2)
+changed: [kvm-01] => (item=abrnoc-lab-guest-seed.iso)
+changed: [kvm-01] => (item=abrnoc-lab-guest-user-data.yml)
+
+PLAY RECAP *********************************************************************
+kvm-01                     : ok=9    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+Disposable guest definition, overlay, seed, desired marker, RAID device, and RAID loop backing attachments are absent.

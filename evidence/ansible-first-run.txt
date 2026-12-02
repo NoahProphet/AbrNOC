@@ -1,0 +1,222 @@
+
+PLAY [Provision compute hosts] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-01]
+
+TASK [kvm_host : Run compute provisioning steps] *******************************
+included: ansible/roles/kvm_host/tasks/preflight.yml for kvm-01 => (item=preflight.yml)
+included: ansible/roles/kvm_host/tasks/packages.yml for kvm-01 => (item=packages.yml)
+included: ansible/roles/kvm_host/tasks/users.yml for kvm-01 => (item=users.yml)
+included: ansible/roles/kvm_host/tasks/ssh.yml for kvm-01 => (item=ssh.yml)
+included: ansible/roles/kvm_host/tasks/firewall.yml for kvm-01 => (item=firewall.yml)
+included: ansible/roles/kvm_host/tasks/time.yml for kvm-01 => (item=time.yml)
+included: ansible/roles/kvm_host/tasks/kernel.yml for kvm-01 => (item=kernel.yml)
+included: ansible/roles/kvm_host/tasks/logging.yml for kvm-01 => (item=logging.yml)
+included: ansible/roles/kvm_host/tasks/libvirt.yml for kvm-01 => (item=libvirt.yml)
+included: ansible/roles/kvm_host/tasks/exporters.yml for kvm-01 => (item=exporters.yml)
+included: ansible/roles/kvm_host/tasks/validation.yml for kvm-01 => (item=validation.yml)
+
+TASK [kvm_host : Require the supported compute operating system] ***************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [kvm_host : Read virtualization flags] ************************************
+ok: [kvm-01]
+
+TASK [kvm_host : Query the KVM character device] *******************************
+ok: [kvm-01]
+
+TASK [kvm_host : Require hardware virtualization unless the lab override is explicit] ***
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [kvm_host : Confirm strict mode can open KVM and create an empty VM] ******
+skipping: [kvm-01]
+
+TASK [kvm_host : Verify exporter settings before installing packages] **********
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [kvm_host : Require network access safeguards] ****************************
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [kvm_host : Install Trixie virtualization and diagnostic packages] ********
+changed: [kvm-01]
+
+TASK [kvm_host : Verify the existing administrative account] *******************
+ok: [kvm-01]
+
+TASK [kvm_host : Add configured public keys without replacing existing keys] ***
+[WARNING]: reset_connection task does not support when conditional
+skipping: [kvm-01]
+
+TASK [kvm_host : Open a new SSH connection] ************************************
+
+TASK [kvm_host : Confirm the administrative key works] *************************
+ok: [kvm-01]
+
+TASK [kvm_host : Verify SSH hardening uses the administrative login] ***********
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [kvm_host : Install the SSH policy drop-in] *******************************
+changed: [kvm-01]
+
+TASK [kvm_host : Apply SSH configuration now] **********************************
+
+RUNNING HANDLER [kvm_host : Validate full SSH daemon configuration] ************
+ok: [kvm-01]
+
+RUNNING HANDLER [kvm_host : Reload Debian SSH daemon] **************************
+changed: [kvm-01]
+
+TASK [kvm_host : Close the prior SSH session] **********************************
+
+TASK [kvm_host : Verify a new login after SSH hardening] ***********************
+ok: [kvm-01]
+
+TASK [kvm_host : Check effective SSH daemon configuration] *********************
+ok: [kvm-01]
+
+TASK [kvm_host : Verify the change includes the current administrator and SSH port] ***
+skipping: [kvm-01]
+
+TASK [kvm_host : Validate and install the isolated nftables table] *************
+changed: [kvm-01]
+
+TASK [kvm_host : Install persistent nftables loader] ***************************
+changed: [kvm-01]
+
+TASK [kvm_host : Enable and load the dedicated table] **************************
+
+RUNNING HANDLER [kvm_host : Apply dedicated nftables table] ********************
+changed: [kvm-01]
+
+TASK [kvm_host : Verify the dedicated firewall unit remains active] ************
+ok: [kvm-01]
+
+TASK [kvm_host : Close the old administrative session] *************************
+
+TASK [kvm_host : Confirm fresh SSH through the new policy] *********************
+ok: [kvm-01]
+
+TASK [kvm_host : Enable chrony with Debian pool and packaged safeguards] *******
+changed: [kvm-01]
+
+TASK [kvm_host : Preserve distribution sysctls] ********************************
+ok: [kvm-01] => {
+    "msg": "Kernel defaults retained. The isolated guest network requires no global forwarding change."
+}
+
+TASK [kvm_host : Create journal configuration directory] ***********************
+changed: [kvm-01]
+
+TASK [kvm_host : Limit persistent journal disk usage] **************************
+changed: [kvm-01]
+
+TASK [kvm_host : Enable libvirt and its read-only socket] **********************
+changed: [kvm-01] => (item=libvirtd.service)
+ok: [kvm-01] => (item=libvirtd-ro.socket)
+
+TASK [kvm_host : Check libvirt advertises hardware acceleration in strict mode] ***
+skipping: [kvm-01]
+
+TASK [kvm_host : Prepare dedicated directory pool] *****************************
+changed: [kvm-01]
+
+TASK [kvm_host : Ensure the AbrNOC directory pool exists] **********************
+changed: [kvm-01]
+
+TASK [kvm_host : Activate AbrNOC storage] **************************************
+changed: [kvm-01]
+
+TASK [kvm_host : Autostart AbrNOC storage] *************************************
+changed: [kvm-01]
+
+TASK [kvm_host : Define the isolated laboratory network] ***********************
+changed: [kvm-01]
+
+TASK [kvm_host : Activate the isolated guest network] **************************
+changed: [kvm-01]
+
+TASK [kvm_host : Autostart the isolated guest network] *************************
+changed: [kvm-01]
+
+TASK [kvm_host : Prepare the root-owned Node Exporter textfile directory] ******
+ok: [kvm-01]
+
+TASK [kvm_host : Bind Debian Node Exporter to the compute private interface] ***
+changed: [kvm-01]
+
+TASK [kvm_host : Enable Node Exporter with the restricted listen address] ******
+changed: [kvm-01]
+
+TASK [kvm_host : Prepare root-owned upstream exporter directory] ***************
+changed: [kvm-01]
+
+TASK [kvm_host : Download the pinned exporter release archive with a verified SHA-256] ***
+changed: [kvm-01]
+
+TASK [kvm_host : Read the installed exporter binary checksum] ******************
+ok: [kvm-01]
+
+TASK [kvm_host : Extract the verified exporter release] ************************
+changed: [kvm-01]
+
+TASK [kvm_host : Ensure the executable has the expected owner and permissions] ***
+ok: [kvm-01]
+
+TASK [kvm_host : Install the read-only libvirt exporter unit] ******************
+changed: [kvm-01]
+
+TASK [kvm_host : Apply exporter settings before validation] ********************
+
+RUNNING HANDLER [kvm_host : Restart system journal] ****************************
+changed: [kvm-01]
+
+RUNNING HANDLER [kvm_host : Restart Node Exporter] *****************************
+changed: [kvm-01]
+
+RUNNING HANDLER [kvm_host : Restart libvirt exporter] **************************
+changed: [kvm-01]
+
+TASK [kvm_host : Ensure libvirt exporter is enabled and started] ***************
+ok: [kvm-01]
+
+TASK [kvm_host : Check libvirt responds over its local management socket] ******
+ok: [kvm-01]
+
+TASK [kvm_host : Verify chrony achieves synchronization] ***********************
+ok: [kvm-01]
+
+TASK [kvm_host : Retrieve the exporter metrics from the private bind address] ***
+ok: [kvm-01] => (item=(censored due to no_log))
+FAILED - RETRYING: [kvm-01]: Retrieve the exporter metrics from the private bind address (5 retries left).
+FAILED - RETRYING: [kvm-01]: Retrieve the exporter metrics from the private bind address (4 retries left).
+FAILED - RETRYING: [kvm-01]: Retrieve the exporter metrics from the private bind address (3 retries left).
+FAILED - RETRYING: [kvm-01]: Retrieve the exporter metrics from the private bind address (2 retries left).
+FAILED - RETRYING: [kvm-01]: Retrieve the exporter metrics from the private bind address (1 retries left).
+[ERROR]: Task failed: Action failed: OK (unknown bytes)
+Origin: ansible/roles/kvm_host/tasks/validation.yml:10:3
+
+ 8   changed_when: false
+ 9
+10 - name: Retrieve the exporter metrics from the private bind address
+     ^ column 3
+
+failed: [kvm-01] (item=(censored due to no_log)) => {"attempts": 5, "censored": "the output has been hidden due to the fact that 'no_log: true' was specified for this result", "changed": false}
+
+PLAY RECAP *********************************************************************
+kvm-01                     : ok=59   changed=26   unreachable=0    failed=1    skipped=4    rescued=0    ignored=0

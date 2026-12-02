@@ -1,0 +1,48 @@
+Live loopback RAID1 exercise. Expected one failed member to fire RaidDegraded. The first mdadm invocation waited for a bitmap prompt. The verified scratch devices were detached and their files removed. The retry explicitly disabled the optional bitmap for this ephemeral array.
+
+
+PLAY [Exercise degradation on a disposable loop-backed md array] ***************
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-01]
+
+TASK [Require explicit confirmation of disposable laboratory storage] **********
+ok: [kvm-01] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Create, degrade, observe and remove the disposable array] ****************
+changed: [kvm-01]
+
+TASK [Record the tested array and observation window] **************************
+ok: [kvm-01] => {
+    "lab_raid_observation.stdout_lines": [
+        "bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory",
+        "/bin/bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory",
+        "mdadm: array /dev/md/abrnoc-lab started.",
+        "bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory",
+        "Healthy lab array md127 (<lab array UUID>) at 2026-12-02T12:48:03Z",
+        "md127 : active raid1 loop1[1] loop0[0]",
+        "      130048 blocks super 1.2 [2/2] [UU]",
+        "Degraded lab array md127 at 2026-12-02T12:48:03Z, holding for 90s",
+        "md127 : active raid1 loop1[1] loop0[0](F)",
+        "      130048 blocks super 1.2 [2/1] [_U]",
+        "mdadm: stopped /dev/md/abrnoc-lab",
+        "Lab loop devices and backing files removed at 2026-12-02T12:49:34Z"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+kvm-01                     : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+Node Exporter metrics during degradation
+node_md_disks{device="md127",state="active"} 1
+node_md_disks{device="md127",state="failed"} 1
+node_md_disks{device="md127",state="spare"} 0
+node_md_disks_required{device="md127"} 2
+
+Sanitized API results
+{"timestamp": "2026-12-02T12:48:25.949393+00:00", "state": "firing", "condition": "RaidDegraded", "prometheus_firing": [{"alertname": "RaidDegraded", "device": "md127", "host": "kvm-01", "severity": "critical"}], "alertmanager_active": [{"alertname": "RaidDegraded", "device": "md127", "host": "kvm-01", "severity": "critical"}]}
+{"timestamp": "2026-12-02T12:49:56.038686+00:00", "state": "recovered", "condition": "RaidDegraded", "prometheus_firing": [], "alertmanager_active": []}
