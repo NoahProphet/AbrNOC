@@ -1,5 +1,5 @@
 ---
-- name: Install Bookworm virtualization and diagnostic packages
+- name: Install Trixie virtualization and diagnostic packages
   ansible.builtin.apt:
     name:
       - chrony

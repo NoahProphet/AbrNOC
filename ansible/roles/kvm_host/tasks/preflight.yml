@@ -3,9 +3,9 @@
   ansible.builtin.assert:
     that:
       - ansible_distribution == 'Debian'
-      - ansible_distribution_major_version == '12'
+      - ansible_distribution_major_version == '13'
       - ansible_architecture == 'x86_64'
-    fail_msg: The role targets Debian 12 on x86_64.
+    fail_msg: The role targets Debian 13 on x86_64.
 
 - name: Read virtualization flags
   ansible.builtin.slurp:

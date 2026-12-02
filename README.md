@@ -12,7 +12,7 @@ This repository provisions a standalone Debian KVM host and monitors it from a s
 
 ## Provision compute
 
-Use Debian 12 with working hardware acceleration, a reachable private interface, the dedicated administrative SSH key, and sudo. Install Ansible and dependencies:
+Use Debian 13 (Trixie) with working hardware acceleration, a reachable private interface, the dedicated administrative SSH key, and sudo. Install Ansible and dependencies:
 
 ```sh
 python3 -m venv .venv
@@ -43,7 +43,7 @@ Latency and load alerts are sustained signals. Linux load includes tasks in unin
 
 ## Validation and recovery
 
-See [validation results](docs/testing.md) and [preflight](evidence/preflight.md). The supplied compute host differs from the Debian target, neither host has a configured private address, and strict KVM preflight is blocked. Do not move exporter traffic to the public interfaces to bypass missing private connectivity.
+See [validation results](docs/testing.md) and [preflight](evidence/preflight.md). The supplied compute host runs Debian 13.8. Neither host has a configured private address, and strict KVM preflight is blocked. Do not move exporter traffic to the public interfaces to bypass missing private connectivity.
 
 Stop the monitoring project with `docker compose down` from the same Compose directory and project. This preserves its volumes. Remove lab guests and generated guest storage using the lab playbook procedure. Avoid altering the system disk and existing RAID arrays. Use an isolated synthetic alert fixture when disposable loopback RAID is unavailable.
 

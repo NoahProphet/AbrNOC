@@ -1,5 +1,7 @@
 # Implementation plan
 
+Target Debian 13 (Trixie) amd64 for compute and Ubuntu 24.04 LTS for monitoring. Verify the private link before deployment. Use the explicit QEMU lab override while nested KVM is unavailable.
+
 1. Inspect Git and both hosts before changing infrastructure.
 2. Build the compute role and private monitoring stack independently.
 3. Validate static configuration, then provision compute twice with identical inputs.

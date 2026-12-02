@@ -1,6 +1,6 @@
 # Assumptions and trade-offs
 
-- Debian 12 is the requested compute target. Preflight found Debian 13.8 on the supplied VPS. Its distribution packages integrate libvirt, QEMU, nftables and systemd, with updates managed through the configured Debian repositories. Ubuntu 24 was supplied for monitoring and can host Docker Compose independently of the hypervisor OS.
+- Debian 13 (Trixie) is the compute target and matches the supplied Debian 13.8 VPS. Its distribution packages integrate libvirt, QEMU, nftables and systemd, with updates managed through the configured Debian repositories. Ubuntu 24 was supplied for monitoring and can host Docker Compose independently of the hypervisor OS.
 - Ansible records repeatable host state and can check for drift. The lab starts with existing VPS instances and provides no provisioning API, so Terraform adds little.
 - Compose fits a single monitoring VM and keeps versioned configuration easy to reproduce. This VM is a single point of failure. Production requires independent monitoring and paging.
 - Ceph RBD provides shared replicated VM disks across host failure domains. Hardware diversity, quorum, fencing and recovery capacity require infrastructure beyond the two lab VMs.
