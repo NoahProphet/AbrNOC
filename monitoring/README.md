@@ -32,6 +32,12 @@ Check Prometheus `/targets` or `/api/v1/targets`, Alertmanager `/-/ready` and Gr
 
 Prometheus, Alertmanager and Grafana store state in project-scoped named volumes. Prometheus targets seven days or 4 GB of persisted blocks, plus WAL and compaction headroom. Alertmanager keeps 48 hours of state. `docker compose -p abrnoc-monitoring down` stops the stack and preserves volumes. For rollback, restore the previous configuration and image tags from version control and run `up -d --force-recreate` again. If a component changed its database format, restore a compatible volume backup before using the prior image.
 
+## Grafana dashboard
+
+Through the SSH tunnel above, open `http://localhost:3000/d/abrnoc-compute/abrnoc-compute-overview` and select a **Host**. Grafana provisions **AbrNOC Compute Overview** from the read-only dashboard JSON. The **Host** selector uses the Prometheus `host` label from the Node Exporter targets. Apply dashboard changes by updating the version-controlled JSON. Grafana checks the provisioning folder every 30 seconds.
+
+Use the status panels to distinguish a scrape failure, a libvirt collection failure, and an ICMP probe failure. An idle disk can have no latency sample. A host with no Linux md array or monitored guest can have an empty RAID or VM panel. The separate desired-state panel only shows guests with published expectations. An empty firing-alert table can indicate that there are no firing alerts for the host. Check the scrape status alongside summary panels.
+
 ## Alert behavior
 
 | Alert | Condition |
