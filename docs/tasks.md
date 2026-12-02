@@ -25,9 +25,10 @@
 - [x] Repair guest bootstrapping with a virtio NoCloud seed and verify DHCP and strict host-key-checked SSH login.
 - [x] Review the final submission files, repository history and evidence for readability and sensitive material.
 
+- [x] Publish the reviewed submission to GitHub and verify the remote main branch.
+
 ## Remaining
 
 - [ ] Full default-deny lab firewall validation is deferred at the operator's direction to preserve SSH availability from changing addresses. The exporter-only ACL remains active.
-- [ ] Push the reviewed submission after explicit approval.
 
 See the [validation matrix](testing.md) for acceptance criteria and evidence.
