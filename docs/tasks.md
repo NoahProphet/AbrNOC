@@ -20,11 +20,12 @@
 
 - [x] Verify the software-emulated guest lifecycle and alert firing and recovery, then remove the disposable guest.
 
+- [x] Verify nested KVM after the CPU change. Strict Ansible passed with zero changes, and a running guest reported hardware acceleration enabled.
+
 ## Remaining
 
 - [ ] Full default-deny lab firewall validation is deferred at the operator's direction to preserve SSH availability from changing addresses. The exporter-only ACL remains active.
-- [ ] Verify nested KVM after the CPU change and demonstrate a hardware-accelerated guest.
-- [ ] Recheck guest DHCP and login on the next guest run. No lease was observed during the software-emulation test.
+- [ ] Investigate guest DHCP and verify login. Neither the emulated nor the accelerated run produced a lease during the bounded observation.
 - [ ] Release the submission after final review and explicit push approval.
 
 See the [validation matrix](testing.md) for acceptance criteria and evidence.

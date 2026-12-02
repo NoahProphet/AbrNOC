@@ -5,7 +5,7 @@
 - Compose fits a single monitoring VM and keeps versioned configuration easy to reproduce. This VM is a single point of failure. Production requires independent monitoring and paging.
 - Ceph RBD provides shared replicated VM disks across host failure domains. Hardware diversity, quorum, fencing and recovery capacity require infrastructure beyond the two lab VMs.
 - The compute OS disk is the sole supplied disk. Physical NVMe fault injection would put the host at risk. Loopback RAID can exercise md state and alert collection, with both files sharing one storage path. Synthetic metrics can test alert evaluation and routing.
-- Hardware acceleration requires nested KVM from the VPS provider. The explicit emulation path can exercise basic lifecycle and export behavior. Performance and hardware acceleration require separate verification.
+- Hardware acceleration requires nested KVM from the VPS provider. The explicit emulation path can exercise basic lifecycle and export behavior. After the provider CPU change, a running guest verified hardware acceleration through QMP. The lab did not benchmark guest performance.
 - The latency, load, memory and probe thresholds are starting values. Calibrate each by workload and baseline, and correlate pressure with customer symptoms. Expected VM state must come from the production control plane and reflect maintenance and intentional shutdown.
 - See the validation matrix for executed and outstanding checks. With more time, verify hard-fenced recovery at scale, measure restore throughput, integrate real on-call routing and exercise monitoring failure independently.
 

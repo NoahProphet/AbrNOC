@@ -43,7 +43,7 @@ Latency and load alerts are sustained signals. Linux load includes tasks in unin
 
 ## Validation and recovery
 
-See [validation results](docs/testing.md) and [preflight](evidence/preflight.md). The supplied compute host runs Debian 13.8. The hosts communicate over the configured private link. Strict KVM validation remains blocked pending nested virtualization. Do not move exporter traffic to the public interfaces to bypass missing private connectivity.
+See [validation results](docs/testing.md) and [preflight](evidence/preflight.md). The supplied compute host runs Debian 13.8. The hosts communicate over the configured private link. Strict KVM validation passed after enabling nested virtualization on the compute VPS. Do not move exporter traffic to the public interfaces to bypass missing private connectivity.
 
 Stop the monitoring project with `docker compose down` from the same Compose directory and project. This preserves its volumes. Remove lab guests and generated guest storage using the lab playbook procedure. Avoid altering the system disk and existing RAID arrays. Use an isolated synthetic alert fixture when disposable loopback RAID is unavailable.
 
